@@ -482,6 +482,15 @@ check("opened from disk: a chosen file plays", await pDisk.waitForFunction(() =>
 }, null, { timeout: 10000 }).then(() => true, () => false));
 await pDisk.context().close();
 
+// -- footer year: comes from the visitor's clock, so set that clock to a later year
+const pYear = await browser.newContext().then((c) => c.newPage());
+hook(pYear);
+await pYear.clock.setFixedTime(new Date("2031-06-15T12:00:00Z"));
+await pYear.goto(`http://localhost:${PORT}/`, { waitUntil: "load", timeout: 30000 });
+const footerYear = await pYear.evaluate(() => document.getElementById("footer-year").textContent);
+check("footer shows the current year", footerYear === "2031", footerYear);
+await pYear.context().close();
+
 // -- fresh context with dark system scheme: must default dark
 const ctx2 = await browser.newContext({ colorScheme: "dark" });
 const p2 = await ctx2.newPage();
@@ -550,11 +559,13 @@ check("FV-MAP deep-equals canonical family-map (v2)", (() => {
 })());
 
 // External-resource network noise (analytics offline) is allowed; CSP
-// violations are worded "Refused to ..." and still fail. The tagged-MP3
+// violations always fail. They are matched first, because Chromium prints the
+// whole policy in the message, and the policy names the Plausible host. The tagged-MP3
 // fixture intentionally has no valid MPEG frames, so the media element's
 // own load failure is expected where the decoder is missing.
+const CSP = /Content Security Policy/i;
 const ALLOW = [/plausible/i, /thompsonblack/i, /net::ERR/i, /Failed to load resource/i];
-const real = errs.filter((e) => !ALLOW.some((re) => re.test(e)));
+const real = errs.filter((e) => CSP.test(e) || !ALLOW.some((re) => re.test(e)));
 check("no unexpected console/CSP errors", real.length === 0, real[0]);
 
 await browser.close();
