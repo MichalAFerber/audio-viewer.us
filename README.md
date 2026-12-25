@@ -33,7 +33,7 @@ no uploads. Everything runs locally in your browser.
   family router offers to open its sibling viewer and hands the file across
   in-browser (`postMessage` — it never touches the network).
 - ☰ **Family menu** · 🫥 **auto-hiding header** · 🎨 **pick any background color**.
-- 🪶 **One file, no build, no dependencies** — works offline, even from `file://`.
+- 🪶 **No build, no dependencies** — works offline, even from `file://`.
 - 📊 **Privacy-friendly analytics** — self-hosted, cookieless
   [Plausible](https://plausible.io/); your audio never leaves your device.
 
@@ -51,8 +51,9 @@ instead of pretending to play.
 
 ## Quick start
 
-**Just open it.** Download [`index.html`](index.html), double-click it — no
-server, no build, no internet needed.
+**Just open it.** Download this repository (**Code → Download ZIP**), unzip it, and
+double-click `index.html` — no server, no build, no internet needed. Keep `app.js`
+beside `index.html`; the page needs both. Or serve the folder:
 
 ```sh
 python3 -m http.server 8080   # then open http://localhost:8080
@@ -68,7 +69,8 @@ under the project's Custom domains tab.
 
 ## How it works
 
-Everything is in [`index.html`](index.html) — **no third-party libraries.**
+The page is in [`index.html`](index.html) and the app logic is in [`app.js`](app.js) — **no
+third-party libraries.**
 Playback is the browser's own `<audio>` element pointed at an object URL for
 the dropped `File` (revoked on replace and on Clear). A compact **ID3v2
 reader** (written for this project) parses the tag bytes at the head of the
