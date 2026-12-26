@@ -564,7 +564,7 @@ check("FV-MAP deep-equals canonical family-map (v2)", (() => {
 // fixture intentionally has no valid MPEG frames, so the media element's
 // own load failure is expected where the decoder is missing.
 const CSP = /Content Security Policy/i;
-const ALLOW = [/plausible/i, /thompsonblack/i, /net::ERR/i, /Failed to load resource/i];
+const ALLOW = [/plausible/i, /net::ERR/i, /Failed to load resource/i];
 const real = errs.filter((e) => CSP.test(e) || !ALLOW.some((re) => re.test(e)));
 check("no unexpected console/CSP errors", real.length === 0, real[0]);
 
