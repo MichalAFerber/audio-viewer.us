@@ -997,4 +997,7 @@
       }
     }
   }
+
+  // Footer year. Set here because the CSP blocks inline scripts.
+  doc.getElementById("footer-year").textContent = new Date().getFullYear();
 })();
