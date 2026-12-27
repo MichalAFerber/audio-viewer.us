@@ -87,7 +87,8 @@ never modifies or uploads it.
 
 Your files stay on your device. There is no upload endpoint — the page can't
 send your audio anywhere (the CSP's `connect-src` allows only the analytics
-beacon). Analytics are cookieless, self-hosted Plausible page counts.
+beacon). Analytics are cookieless, self-hosted Plausible page counts; they never
+include your file's name.
 
 ## Credits
 
