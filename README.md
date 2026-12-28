@@ -87,7 +87,8 @@ never modifies or uploads it.
 
 Your files stay on your device. There is no upload endpoint — the page can't
 send your audio anywhere (the CSP's `connect-src` allows only the analytics
-beacon). Analytics are cookieless, self-hosted Plausible page counts.
+beacon). Analytics are cookieless, self-hosted Plausible page counts; they never
+include your file's name.
 
 ## Credits
 
@@ -95,7 +96,7 @@ No bundled libraries — the ID3v2 reader and waveform renderer are original to
 this project; playback and decoding use the browser's built-in `<audio>` and
 Web Audio APIs. The audio-file icon is
 [`file_type_audio.svg`](https://github.com/vscode-icons/vscode-icons) from
-vscode-icons (MIT). Headings use the
+vscode-icons (CC BY-SA 4.0). Headings use the
 [JetBrains Mono](https://github.com/JetBrains/JetBrainsMono) typeface
 (SIL OFL-1.1). Analytics by [Plausible](https://plausible.io/).
 

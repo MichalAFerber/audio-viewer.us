@@ -12,6 +12,7 @@ import { readFileSync, existsSync, statSync, mkdtempSync, writeFileSync, readdir
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
+import { checkPageView } from "./page-view.mjs";
 
 const ROOT = process.cwd();
 const PORT = Number(process.env.PORT) || 8099;
@@ -107,6 +108,8 @@ const results = [];
 const check = (name, ok, detail) => results.push([name, !!ok, detail]);
 const errs = [];
 const hook = (page) => {
+  // the live analytics server is never part of a test; page-view.mjs covers it with a copy
+  page.route("https://plausible.tgwab.us/**", (route) => route.abort());
   page.on("console", (m) => { if (m.type() === "error") errs.push(m.text()); });
   page.on("pageerror", (e) => errs.push(String(e)));
 };
@@ -564,9 +567,12 @@ check("FV-MAP deep-equals canonical family-map (v2)", (() => {
 // fixture intentionally has no valid MPEG frames, so the media element's
 // own load failure is expected where the decoder is missing.
 const CSP = /Content Security Policy/i;
-const ALLOW = [/plausible/i, /thompsonblack/i, /net::ERR/i, /Failed to load resource/i];
+const ALLOW = [/plausible/i, /net::ERR/i, /Failed to load resource/i];
 const real = errs.filter((e) => CSP.test(e) || !ALLOW.some((re) => re.test(e)));
 check("no unexpected console/CSP errors", real.length === 0, real[0]);
+
+// -- what the analytics server gets: never a file name, a link in a file, or a private referrer
+await checkPageView({ browser, check, root: ROOT, port: PORT, sample: "page-view-sample.wav", linked: false });
 
 await browser.close();
 server.close();
