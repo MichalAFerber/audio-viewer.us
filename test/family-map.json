@@ -23,6 +23,11 @@
       "label": "Data Viewer",
       "kind": "a data file"
     },
+    "dmg": {
+      "domain": "dmg-viewer.us",
+      "label": "DMG Viewer",
+      "kind": "a Mac disk image"
+    },
     "docx": {
       "domain": "docx-viewer.us",
       "label": "DOCX Viewer",
@@ -95,6 +100,7 @@
   "map": {
     "123": "sheets",
     "apk": "apk",
+    "dmg": "dmg",
     "exe": "exe",
     "dll": "exe",
     "pem": "cert",
