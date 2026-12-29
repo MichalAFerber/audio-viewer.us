@@ -1,8 +1,13 @@
 {
   "version": 2,
-  "updated": "2026-08-14",
+  "updated": "2026-12-29",
   "hub": "file-viewer.us",
   "family": {
+    "apk": {
+      "domain": "apk-viewer.us",
+      "label": "APK Viewer",
+      "kind": "an Android app"
+    },
     "audio": {
       "domain": "audio-viewer.us",
       "label": "Audio Viewer",
@@ -18,6 +23,11 @@
       "label": "Data Viewer",
       "kind": "a data file"
     },
+    "dmg": {
+      "domain": "dmg-viewer.us",
+      "label": "DMG Viewer",
+      "kind": "a Mac disk image"
+    },
     "docx": {
       "domain": "docx-viewer.us",
       "label": "DOCX Viewer",
@@ -32,6 +42,11 @@
       "domain": "epub-viewer.us",
       "label": "EPUB Viewer",
       "kind": "an e-book"
+    },
+    "exe": {
+      "domain": "exe-viewer.us",
+      "label": "EXE Viewer",
+      "kind": "a Windows program"
     },
     "html": {
       "domain": "html-viewer.us",
@@ -84,6 +99,10 @@
   },
   "map": {
     "123": "sheets",
+    "apk": "apk",
+    "dmg": "dmg",
+    "exe": "exe",
+    "dll": "exe",
     "pem": "cert",
     "crt": "cert",
     "cer": "cert",

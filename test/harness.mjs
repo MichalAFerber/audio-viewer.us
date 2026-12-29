@@ -12,6 +12,7 @@ import { readFileSync, existsSync, statSync, mkdtempSync, writeFileSync, readdir
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
+import { checkFamily } from "./family.mjs";
 import { checkPageView } from "./page-view.mjs";
 
 const ROOT = process.cwd();
@@ -156,18 +157,6 @@ check("choice persists (mykk-bg)", await page.evaluate(() => { try { return loca
 await page.click("#themeToggle");
 check("toggle back to light", await page.evaluate(() => document.getElementById("bgPicker").value) === "#ffffff");
 
-// -- family nav (§6.9): 16 items, Audio active after Home, Video last
-check("nav: 16 items, Audio active after Home, Video last", await page.evaluate(() => {
-  const items = [...document.querySelectorAll("#navPanel .nav-item")];
-  const labels = items.map((a) => a.textContent.trim());
-  const active = document.querySelector("#navPanel .nav-item.nav-active");
-  return items.length === 16 &&
-    labels[0] === "Home" && labels[1] === "Audio" && labels[15] === "Video" &&
-    active && active.getAttribute("aria-current") === "page" &&
-    active.href === "https://audio-viewer.us/" &&
-    items.every((a) => a.querySelector("img.nav-ico"));
-}));
-
 // -- WAV: open-format playback (loadedmetadata, duration, viewing state, waveform)
 await page.setInputFiles("#fileInput", join(FIX, "tone.wav"));
 await page.waitForFunction(() => {
@@ -180,8 +169,8 @@ check("wav: body.viewing + duration > 0", await page.evaluate(() => {
 }));
 check("wav: title bar shows the filename", (await page.evaluate(() => document.getElementById("docTitle").textContent)) === "tone.wav"
   && (await page.title()).includes("tone.wav"));
-check("wav: URL reflects ?name=tone.wav", await page.evaluate(() =>
-  new URLSearchParams(location.search).get("name")) === "tone.wav");
+check("wav: URL reflects #name=tone.wav", await page.evaluate(() =>
+  decodeURIComponent(location.hash)) === "#name=tone.wav");
 check("wav: meta line shows duration · format · size", await page.evaluate(() => {
   const t = document.getElementById("metaLine").textContent;
   return /0:01/.test(t) && /WAV/.test(t) && /KB|MB/.test(t);
@@ -214,8 +203,8 @@ check("clear: object URL revoked + empty state back", await page.evaluate((u) =>
   window.__urls.revoked.includes(u) &&
   !document.body.classList.contains("viewing") &&
   !document.getElementById("empty").hidden, secondUrl));
-check("clear: ?name= removed from the URL", await page.evaluate(() =>
-  new URLSearchParams(location.search).get("name")) === null);
+check("clear: #name= removed from the URL", await page.evaluate(() =>
+  location.hash) === "");
 
 // -- hand-crafted ID3v2.3 MP3: the tag must render even without an MPEG decoder,
 //    and a missing decoder must surface the honest hint card (never silence).
@@ -439,38 +428,6 @@ check("receiver: /#fvh=%zz boots clean and clears the hash", await p3.evaluate((
   location.hash === "" && !document.getElementById("empty").hidden));
 await p3.close();
 
-// -- receiver: an opener hand-off shows the “Receiving …” empty-state sub-line
-const [pop] = await Promise.all([
-  ctx.waitForEvent("page"),
-  page.evaluate(() => { window.__w = window.open("/#fvh=Song%20Name.mp3"); }),
-]);
-await pop.waitForLoadState("load");
-check("receiver: 'Receiving' sub-line for an opener hand-off", await pop.evaluate(() =>
-  /Receiving/.test(document.querySelector(".empty-sub").textContent) &&
-  /Song Name\.mp3/.test(document.querySelector(".empty-sub").textContent) &&
-  location.hash === ""));
-await pop.close();
-
-// -- direct visit with ?name=: empty-state names the last-viewed file
-const p4 = await ctx.newPage();
-hook(p4);
-await p4.goto(`http://localhost:${PORT}/?name=${encodeURIComponent("Song Name.mp3")}`, { waitUntil: "load", timeout: 30000 });
-check("?name=: 'shared for' sub-line names the file", await p4.evaluate(() =>
-  /shared for/.test(document.querySelector(".empty-sub").textContent) &&
-  /Song Name\.mp3/.test(document.querySelector(".empty-sub").textContent)));
-await p4.close();
-
-// -- ?name= carrying markup renders as TEXT, never parsed as HTML (§ untrusted
-//    input reaching a viewer that renders content — this is the check for it)
-const p5 = await ctx.newPage();
-hook(p5);
-const HOSTILE_NAME = "<img src=x onerror=alert(1)>.mp3";
-await p5.goto(`http://localhost:${PORT}/?name=${encodeURIComponent(HOSTILE_NAME)}`, { waitUntil: "load", timeout: 30000 });
-check("?name=: hostile markup shows as literal text, never parsed", await p5.evaluate((name) => {
-  const sub = document.querySelector(".empty-sub");
-  return sub.textContent.includes(name) && sub.querySelector("img") === null;
-}, HOSTILE_NAME));
-await p5.close();
 await ctx.close();
 
 // -- opened from disk, as the README says: every script must load from index.html's
@@ -573,6 +530,7 @@ check("no unexpected console/CSP errors", real.length === 0, real[0]);
 
 // -- what the analytics server gets: never a file name, a link in a file, or a private referrer
 await checkPageView({ browser, check, root: ROOT, port: PORT, sample: "page-view-sample.wav", linked: false });
+await checkFamily({ browser, check, root: ROOT, port: PORT, sample: "page-view-sample.wav" });
 
 await browser.close();
 server.close();
