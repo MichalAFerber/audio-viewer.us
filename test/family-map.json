@@ -1,8 +1,13 @@
 {
   "version": 2,
-  "updated": "2026-08-14",
+  "updated": "2026-12-29",
   "hub": "file-viewer.us",
   "family": {
+    "apk": {
+      "domain": "apk-viewer.us",
+      "label": "APK Viewer",
+      "kind": "an Android app"
+    },
     "audio": {
       "domain": "audio-viewer.us",
       "label": "Audio Viewer",
@@ -32,6 +37,11 @@
       "domain": "epub-viewer.us",
       "label": "EPUB Viewer",
       "kind": "an e-book"
+    },
+    "exe": {
+      "domain": "exe-viewer.us",
+      "label": "EXE Viewer",
+      "kind": "a Windows program"
     },
     "html": {
       "domain": "html-viewer.us",
@@ -84,6 +94,9 @@
   },
   "map": {
     "123": "sheets",
+    "apk": "apk",
+    "exe": "exe",
+    "dll": "exe",
     "pem": "cert",
     "crt": "cert",
     "cer": "cert",
